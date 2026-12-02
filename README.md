@@ -1,0 +1,25 @@
+# Jagankumar Kothandan’s portfolio
+
+The homepage and its three project sections live in `site/index.html`. The site uses `site/styles.css` and requires no JavaScript, build step, or external assets.
+
+## Preview locally
+
+From the portfolio directory, run:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+Open <http://127.0.0.1:8000/> on the same machine. Press Ctrl+C to stop the server. You can also open `site/index.html` directly in a browser.
+
+## Draft deployment playbook
+
+`deploy.yml` copies the two public files to `/var/www/portfolio` by default. It assumes an existing web server configured to serve that document root and an Ansible inventory with a `portfolio` host group. Keep your inventory and connection details outside this directory. The playbook uses privilege escalation on the target to write the document root.
+
+```sh
+ansible-playbook -i /path/to/your/inventory deploy.yml --syntax-check
+ansible-playbook -i /path/to/your/inventory deploy.yml --check --diff
+ansible-playbook -i /path/to/your/inventory deploy.yml
+```
+
+On a first deployment, check mode can report that the destination directory is missing because the directory task only simulates creating it. Override the destination with `-e portfolio_document_root=/path/to/document-root` if needed. The draft does not install or configure a web server.

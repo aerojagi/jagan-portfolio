@@ -1,0 +1,22 @@
+---
+- name: Copy portfolio files to an existing web server
+  hosts: portfolio
+  gather_facts: false
+  become: true
+  vars:
+    portfolio_document_root: /var/www/portfolio
+  tasks:
+    - name: Create the portfolio document root
+      ansible.builtin.file:
+        path: "{{ portfolio_document_root }}"
+        state: directory
+        mode: '0755'
+
+    - name: Copy the public site files
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/site/{{ item }}"
+        dest: "{{ portfolio_document_root }}/{{ item }}"
+        mode: '0644'
+      loop:
+        - index.html
+        - styles.css
