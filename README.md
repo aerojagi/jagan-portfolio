@@ -23,3 +23,20 @@ ansible-playbook -i /path/to/your/inventory deploy.yml
 ```
 
 On a first deployment, check mode can report that the destination directory is missing because the directory task only simulates creating it. Override the destination with `-e portfolio_document_root=/path/to/document-root` if needed. The draft does not install or configure a web server.
+
+## Publish an exact commit to an existing HTTPS site
+
+Run the deployment script in its own Bash process so the caller receives the
+status after cleanup. For the existing portfolio server, run as `maus`:
+
+```sh
+bash scripts/deploy-static.sh FULL_COMMIT_SHA /srv/www/jagan \
+  /srv/apps/maus-workspace https://www.jagan.dynv6.net
+```
+
+Replace `FULL_COMMIT_SHA` with the full SHA of a commit available locally. The
+web root must already contain `index.html` and `styles.css`, and the account
+running the script must have write access to the web root and backup parent.
+The script saves both previous files outside the web root, installs the two
+files from the requested commit, and compares the HTTPS response bodies with
+that commit. It restores the backup if installation or verification fails.
