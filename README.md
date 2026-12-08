@@ -40,3 +40,20 @@ running the script must have write access to the web root and backup parent.
 The script saves both previous files outside the web root, installs the two
 files from the requested commit, and compares the HTTPS response bodies with
 that commit. It restores the backup if installation or verification fails.
+
+## Public hostname and DNS
+
+The portfolio is served at <https://www.jagan.dynv6.net/>.
+<https://jagan.dynv6.net/> redirects to the `www` hostname.
+
+If the live site times out after the home connection changes addresses, check
+the dynv6 zone for `jagan.dynv6.net`. Its A and AAAA records should point to the
+current public ingress addresses, and `www` should remain a CNAME to the zone
+apex. Keep the dynv6 update token outside Git. Once DNS resolves, verify the
+apex redirect, the homepage, and the stylesheet over HTTPS:
+
+```sh
+curl -fsSI https://jagan.dynv6.net/
+curl -fsS -o /dev/null https://www.jagan.dynv6.net/
+curl -fsS -o /dev/null https://www.jagan.dynv6.net/styles.css
+```
