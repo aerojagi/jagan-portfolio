@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh the portfolio's dynv6 addresses from the deployment host."""
+"""Refresh the configured dynv6 zones from the deployment host."""
 
 import ipaddress
 import json
@@ -13,6 +13,8 @@ from urllib.request import urlopen
 
 
 def main():
+    if len(sys.argv) < 3:
+        sys.exit("Usage: update-dynv6.py INTERFACE ZONE [ZONE ...]")
     interface = sys.argv[1]
     addresses = json.loads(subprocess.check_output(
         ["ip", "-j", "-6", "address", "show", "dev", interface, "scope", "global"]
@@ -28,18 +30,24 @@ def main():
     token = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "dynv6-token").read_text().strip()
     if not token:
         sys.exit("The dynv6 credential is empty")
-    params = {"zone": "jagan.dynv6.net", "token": token, "ipv4": "auto"}
-    if len(candidates) == 1:
-        params["ipv6"] = str(candidates[0])
-    try:
-        with urlopen("https://ipv4.dynv6.com/api/update?" + urlencode(params), timeout=15):
-            print("dynv6 accepted the portfolio DNS update")
-    except HTTPError as error:
-        sys.exit(f"dynv6 rejected the update (HTTP {error.code})")
-    except (OSError, ValueError):
-        sys.exit("Could not reach the dynv6 update endpoint")
+    success = True
+    for zone in sys.argv[2:]:
+        params = {"zone": zone, "token": token, "ipv4": "auto"}
+        if len(candidates) == 1:
+            params["ipv6"] = str(candidates[0])
+        try:
+            with urlopen("https://ipv4.dynv6.com/api/update?" + urlencode(params), timeout=15):
+                print(f"dynv6 accepted the update for {zone}")
+        except HTTPError as error:
+            print(f"{zone}: dynv6 rejected the update (HTTP {error.code})", file=sys.stderr)
+            success = False
+        except (OSError, ValueError):
+            print(f"{zone}: could not reach the dynv6 update endpoint", file=sys.stderr)
+            success = False
     if len(candidates) != 1:
-        sys.exit("IPv4 refreshed, but IPv6 needs exactly one preferred public address")
+        sys.exit("IPv6 needs exactly one preferred public address")
+    if not success:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

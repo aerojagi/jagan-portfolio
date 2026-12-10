@@ -1,5 +1,5 @@
 [Unit]
-Description=Check Jagan portfolio DNS every five minutes
+Description=Check Jagan dynv6 zones every five minutes
 
 [Timer]
 OnBootSec=1min

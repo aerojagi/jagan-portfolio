@@ -62,11 +62,12 @@ curl -fsS -o /dev/null https://www.jagan.dynv6.net/styles.css
 
 The systemd timer checks every five minutes. It refreshes the zone's IPv4
 using the update request's public source address and IPv6 using the preferred
-public address on `eno1`. The timer manages the portfolio zone only.
+public address on `eno1`. The timer manages `jagan.dynv6.net` and
+`jagankumar.dynv6.net`. Each zone is updated independently.
 
 Install `scripts/update-dynv6.py` at
 `/usr/local/lib/jagan-dynv6/update-dynv6.py` and the two files from
-`scripts/systemd/` at `/etc/systemd/system/`. Save the zone's update token
+`scripts/systemd/` at `/etc/systemd/system/`. Save an update token authorized for both zones
 in `/etc/jagan-dynv6/token` as root with mode `0600`. Then run:
 
 ```sh
