@@ -57,3 +57,21 @@ curl -fsSI https://jagan.dynv6.net/
 curl -fsS -o /dev/null https://www.jagan.dynv6.net/
 curl -fsS -o /dev/null https://www.jagan.dynv6.net/styles.css
 ```
+
+### Automatic DNS updates on home-cloud-01
+
+The systemd timer checks every five minutes. It refreshes the zone's IPv4
+using the update request's public source address and IPv6 using the preferred
+public address on `eno1`. The timer manages the portfolio zone only.
+
+Install `scripts/update-dynv6.py` at
+`/usr/local/lib/jagan-dynv6/update-dynv6.py` and the two files from
+`scripts/systemd/` at `/etc/systemd/system/`. Save the zone's update token
+in `/etc/jagan-dynv6/token` as root with mode `0600`. Then run:
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl start jagan-dynv6.service
+sudo systemctl enable --now jagan-dynv6.timer
+systemctl list-timers jagan-dynv6.timer
+```

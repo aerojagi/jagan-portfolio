@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh Jagan portfolio DNS
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+LoadCredential=dynv6-token:/etc/jagan-dynv6/token
+ExecStart=/usr/bin/python3 /usr/local/lib/jagan-dynv6/update-dynv6.py eno1
