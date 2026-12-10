@@ -7,4 +7,4 @@ After=network-online.target
 Type=oneshot
 DynamicUser=yes
 LoadCredential=dynv6-token:/etc/jagan-dynv6/token
-ExecStart=/usr/bin/python3 /usr/local/lib/jagan-dynv6/update-dynv6.py eno1 jagan.dynv6.net jagankumar.dynv6.net
+ExecStart=/usr/bin/python3 /usr/local/lib/jagan-dynv6/update-dynv6.py eno1 jagan.dynv6.net jagankumar.dynv6.net homelab-speedtest.dynv6.net
